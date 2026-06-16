@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BHBCC DFS Training Evaluation — June 2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #1a2744; --navy-mid: #243258;
+    --teal: #1a7f74; --teal-light: #e8f5f3; --teal-mid: #c2e8e4;
+    --amber: #d97706; --amber-light: #fef3c7;
+    --red: #b91c1c; --red-light: #fee2e2;
+    --green: #166534; --green-light: #dcfce7; --green-mid: #86efac;
+    --gray-50: #f8f9fa; --gray-100: #f1f3f5; --gray-200: #e9ecef;
+    --gray-300: #dee2e6; --gray-500: #adb5bd; --gray-600: #6c757d;
+    --gray-700: #495057; --gray-800: #343a40; --gray-900: #212529;
+    --white: #ffffff;
+    --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--gray-100); color: var(--gray-900); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+
+  .site-header { background: var(--navy); }
+  .header-inner { max-width: 760px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .header-brand { display: flex; align-items: center; gap: 14px; }
+  .header-logo { width: 42px; height: 42px; background: var(--teal); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: white; flex-shrink: 0; }
+  .header-title { font-size: 16px; font-weight: 600; color: white; line-height: 1.3; }
+  .header-sub { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+  .header-badge { background: var(--teal); color: white; font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+
+  .container { max-width: 760px; margin: 0 auto; padding: 28px 24px; }
+  .card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); margin-bottom: 14px; }
+  .q-row { margin-bottom: 20px; }
+  .q-text { font-size: 14px; color: var(--gray-900); margin-bottom: 10px; line-height: 1.55; font-weight: 500; }
+  .q-sub { font-size: 13px; color: var(--gray-600); font-weight: 400; display: block; margin-top: 2px; }
+
+  .rating-group { display: flex; gap: 6px; }
+  .rating-btn { flex: 1; padding: 10px 4px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); background: var(--white); font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; color: var(--gray-600); transition: all 0.12s; line-height: 1.4; }
+  .rating-btn span { display: block; font-weight: 400; font-size: 11px; margin-top: 2px; }
+  .rating-btn:hover { border-color: var(--teal); background: var(--teal-light); color: var(--teal); }
+  .rating-btn.sel-1 { background: var(--red-light); color: var(--red); border-color: #fca5a5; }
+  .rating-btn.sel-2 { background: var(--amber-light); color: var(--amber); border-color: #fcd34d; }
+  .rating-btn.sel-3 { background: var(--gray-100); color: var(--gray-700); border-color: var(--gray-300); }
+  .rating-btn.sel-4 { background: var(--green-light); color: var(--green); border-color: var(--green-mid); }
+  .rating-btn.sel-5 { background: var(--teal-light); color: var(--teal); border-color: var(--teal-mid); }
+
+  .toggle-group { display: flex; gap: 10px; }
+  .toggle-btn { flex: 1; padding: 12px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); background: var(--white); font-size: 14px; font-weight: 500; cursor: pointer; text-align: center; color: var(--gray-700); transition: all 0.12s; }
+  .toggle-btn:hover { border-color: var(--teal); background: var(--teal-light); }
+  .toggle-btn.sel { background: var(--navy); color: white; border-color: var(--navy); }
+
+  .check-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .check-item { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--gray-800); cursor: pointer; padding: 8px 12px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); transition: background 0.1s; }
+  .check-item:hover { background: var(--gray-50); }
+  .check-item input { accent-color: var(--teal); flex-shrink: 0; width: 16px; height: 16px; }
+
+  input[type="text"] { width: 100%; padding: 10px 14px; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 14px; color: var(--gray-900); background: var(--white); outline: none; transition: border-color 0.15s; }
+  input[type="text"]:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(26,127,116,0.1); }
+  textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 14px; color: var(--gray-900); background: var(--white); resize: vertical; min-height: 80px; font-family: inherit; outline: none; transition: border-color 0.15s; }
+  textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(26,127,116,0.1); }
+
+  .btn-primary { display: block; width: 100%; padding: 14px; background: var(--teal); color: white; border: none; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; cursor: pointer; text-align: center; transition: background 0.15s; }
+  .btn-primary:hover { background: #145f56; }
+
+  .err { color: var(--red); font-size: 12px; margin-top: 6px; display: none; }
+  .divider { height: 1px; background: var(--gray-200); margin: 8px 0 20px; }
+
+  .done-hero { background: var(--navy); border-radius: var(--radius-lg); padding: 40px 32px; text-align: center; color: white; margin-bottom: 16px; }
+  .done-hero h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .done-hero p { font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.6; }
+  .score-bar { height: 10px; background: var(--gray-200); border-radius: 5px; margin: 10px 0 6px; overflow: hidden; }
+  .score-fill { height: 10px; border-radius: 5px; background: var(--teal); transition: width 0.5s ease; }
+  .result-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--gray-100); }
+  .result-row:last-child { border-bottom: none; }
+  .stars { color: var(--amber); letter-spacing: 1px; }
+
+  @media (max-width: 560px) {
+    .rating-group { flex-wrap: wrap; }
+    .rating-btn { flex: calc(33% - 4px); min-width: 60px; }
+    .toggle-group { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="header-logo">NW</div>
+      <div>
+        <div class="header-title">Big Horn Basin Children's Center</div>
+        <div class="header-sub">NW BOCES &mdash; DFS Training Evaluation</div>
+      </div>
+    </div>
+    <div class="header-badge">June 2026</div>
+  </div>
+</header>
+
+<div id="page-form">
+  <div class="container">
+
+    <div class="card">
+      <p style="font-size:14px;color:var(--gray-600);line-height:1.6">Please complete this evaluation after finishing the DFS Compliance Training. Your feedback is reviewed by Jackie Frankson and helps improve future training for BHBCC staff.</p>
+    </div>
+
+    <!-- Staff info -->
+    <div class="card">
+      <div class="section-label">Your information</div>
+      <div class="q-row">
+        <div class="q-text">Full name</div>
+        <input type="text" id="inp-name" placeholder="Enter your full name" />
+        <div class="err" id="err-name">Please enter your name.</div>
+      </div>
+      <div class="q-row" style="margin-bottom:0">
+        <div class="q-text">Employee ID or job title</div>
+        <input type="text" id="inp-id" placeholder="e.g. Residential Supervisor" />
+        <div class="err" id="err-id">Please enter your ID or title.</div>
+      </div>
+    </div>
+
+    <!-- Attendance -->
+    <div class="card">
+      <div class="section-label">Attendance</div>
+      <div class="q-row" style="margin-bottom:0">
+        <div class="q-text">How did you complete this training?</div>
+        <div class="toggle-group" id="t-format">
+          <button class="toggle-btn" onclick="toggleFormat('in-person')">&#128101; In person</button>
+          <button class="toggle-btn" onclick="toggleFormat('virtual')">&#128249; Virtual (make-up)</button>
+        </div>
+        <div class="err" id="err-format">Please select how you attended.</div>
+      </div>
+    </div>
+
+    <!-- Content ratings -->
+    <div class="card">
+      <div class="section-label">Content — rate 1 (strongly disagree) to 5 (strongly agree)</div>
+
+      <div class="q-row">
+        <div class="q-text">The training content on DFS rules and compliance requirements was clear and easy to understand.</div>
+        <div class="rating-group" id="r-clear">
+          <button class="rating-btn" onclick="rate('clear',1)">1<span>Strongly disagree</span></button>
+          <button class="rating-btn" onclick="rate('clear',2)">2<span>Disagree</span></button>
+          <button class="rating-btn" onclick="rate('clear',3)">3<span>Neutral</span></button>
+          <button class="rating-btn" onclick="rate('clear',4)">4<span>Agree</span></button>
+          <button class="rating-btn" onclick="rate('clear',5)">5<span>Strongly agree</span></button>
+        </div>
+        <div class="err" id="err-clear">Please select a rating.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="q-row">
+        <div class="q-text">I have a clear understanding of when physical restraint and seclusion are and are not permitted.</div>
+        <div class="rating-group" id="r-restraint">
+          <button class="rating-btn" onclick="rate('restraint',1)">1<span>Strongly disagree</span></button>
+          <button class="rating-btn" onclick="rate('restraint',2)">2<span>Disagree</span></button>
+          <button class="rating-btn" onclick="rate('restraint',3)">3<span>Neutral</span></button>
+          <button class="rating-btn" onclick="rate('restraint',4)">4<span>Agree</span></button>
+          <button class="rating-btn" onclick="rate('restraint',5)">5<span>Strongly agree</span></button>
+        </div>
+        <div class="err" id="err-restraint">Please select a rating.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="q-row">
+        <div class="q-text">I understand the Critical Incident Reporting (CIR) requirements and timelines.</div>
+        <div class="rating-group" id="r-cir">
+          <button class="rating-btn" onclick="rate('cir',1)">1<span>Strongly disagree</span></button>
+          <button class="rating-btn" onclick="rate('cir',2)">2<span>Disagree</span></button>
+          <button class="rating-btn" onclick="rate('cir',3)">3<span>Neutral</span></button>
+          <button class="rating-btn" onclick="rate('cir',4)">4<span>Agree</span></button>
+          <button class="rating-btn" onclick="rate('cir',5)">5<span>Strongly agree</span></button>
+        </div>
+        <div class="err" id="err-cir">Please select a rating.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="q-row">
+        <div class="q-text">The trauma-informed content helped me better understand student behavior at BHBCC.</div>
+        <div class="rating-group" id="r-trauma">
+          <button class="rating-btn" onclick="rate('trauma',1)">1<span>Strongly disagree</span></button>
+          <button class="rating-btn" onclick="rate('trauma',2)">2<span>Disagree</span></button>
+          <button class="rating-btn" onclick="rate('trauma',3)">3<span>Neutral</span></button>
+          <button class="rating-btn" onclick="rate('trauma',4)">4<span>Agree</span></button>
+          <button class="rating-btn" onclick="rate('trauma',5)">5<span>Strongly agree</span></button>
+        </div>
+        <div class="err" id="err-trauma">Please select a rating.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="q-row">
+        <div class="q-text">I feel confident I can apply what was covered in this training to my daily work with students.</div>
+        <div class="rating-group" id="r-confident">
+          <button class="rating-btn" onclick="rate('confident',1)">1<span>Strongly disagree</span></button>
+          <button class="rating-btn" onclick="rate('confident',2)">2<span>Disagree</span></button>
+          <button class="rating-btn" onclick="rate('confident',3)">3<span>Neutral</span></button>
+          <button class="rating-btn" onclick="rate('confident',4)">4<span>Agree</span></button>
+          <button class="rating-btn" onclick="rate('confident',5)">5<span>Strongly agree</span></button>
+        </div>
+        <div class="err" id="err-confident">Please select a rating.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="q-row" style="margin-bottom:0">
+        <div class="q-text">This training is important for my role at BHBCC.</div>
+        <div class="rating-group" id="r-important">
+          <button class="rating-btn" onclick="rate('important',1)">1<span>Strongly disagree</span></button>
+          <button class="rating-btn" onclick="rate('important',2)">2<span>Disagree</span></button>
+          <button class="rating-btn" onclick="rate('important',3)">3<span>Neutral</span></button>
+          <button class="rating-btn" onclick="rate('important',4)">4<span>Agree</span></button>
+          <button class="rating-btn" onclick="rate('important',5)">5<span>Strongly agree</span></button>
+        </div>
+        <div class="err" id="err-important">Please select a rating.</div>
+      </div>
+    </div>
+
+    <!-- Topics -->
+    <div class="card">
+      <div class="section-label">Topics needing support</div>
+      <div class="q-row" style="margin-bottom:0">
+        <div class="q-text">Which topics do you need additional training or support on?
+          <span class="q-sub">Select all that apply. Leave blank if none.</span>
+        </div>
+        <div class="check-wrap" id="topic-checks">
+          <label class="check-item"><input type="checkbox" value="imminent-risk"> Defining and identifying imminent risk</label>
+          <label class="check-item"><input type="checkbox" value="restraint"> Restraint standards and requirements</label>
+          <label class="check-item"><input type="checkbox" value="seclusion"> Seclusion protocols and prohibited uses</label>
+          <label class="check-item"><input type="checkbox" value="trauma"> Trauma-informed care and neurological impact</label>
+          <label class="check-item"><input type="checkbox" value="cir"> Critical incident reporting (CIR) timelines</label>
+          <label class="check-item"><input type="checkbox" value="debriefing"> Debriefing requirements post-intervention</label>
+          <label class="check-item"><input type="checkbox" value="facility-rules"> Facility rules (nutrition, transport, resident rights)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Open feedback -->
+    <div class="card">
+      <div class="section-label">Open feedback</div>
+      <div class="q-row">
+        <div class="q-text">What was the most important thing you learned from this training? <span style="color:var(--red)">*</span></div>
+        <textarea id="inp-learned" placeholder="Share your key takeaway..."></textarea>
+        <div class="err" id="err-learned">Please share at least one takeaway.</div>
+      </div>
+      <div class="divider"></div>
+      <div class="q-row" style="margin-bottom:0">
+        <div class="q-text">Do you have any questions or concerns for Jackie to follow up on?
+          <span class="q-sub">Optional</span>
+        </div>
+        <textarea id="inp-concerns" placeholder="List any questions or concerns here..."></textarea>
+      </div>
+    </div>
+
+    <div id="submit-err" style="font-size:13px;color:var(--red);margin-bottom:12px;display:none;padding:10px 14px;background:var(--red-light);border-radius:var(--radius-sm);">
+      Please complete all required fields before submitting.
+    </div>
+    <button class="btn-primary" onclick="submitEval()">Submit evaluation &rarr;</button>
+    <p style="font-size:12px;color:var(--gray-500);text-align:center;margin-top:12px;margin-bottom:28px">Your response is recorded and reviewed by Jackie Frankson.</p>
+
+  </div>
+</div>
+
+<!-- Done page -->
+<div id="page-done" style="display:none">
+  <div class="container">
+    <div class="done-hero">
+      <div style="font-size:56px;margin-bottom:12px">&#10004;</div>
+      <h2>Thank you!</h2>
+      <p id="done-msg"></p>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Your ratings</div>
+      <div class="score-bar"><div class="score-fill" id="res-bar" style="width:0%"></div></div>
+      <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px">
+        <span id="res-avg" style="font-size:28px;font-weight:700;color:var(--navy)"></span>
+        <span style="font-size:14px;color:var(--gray-600)">/ 5.0 average</span>
+      </div>
+      <p id="res-label" style="font-size:13px;color:var(--gray-600);margin-bottom:16px"></p>
+      <div class="divider"></div>
+      <div class="result-row"><span style="color:var(--gray-600)">Content clarity</span><span class="stars" id="rr-clear"></span></div>
+      <div class="result-row"><span style="color:var(--gray-600)">Restraint &amp; seclusion understanding</span><span class="stars" id="rr-restraint"></span></div>
+      <div class="result-row"><span style="color:var(--gray-600)">CIR requirements understanding</span><span class="stars" id="rr-cir"></span></div>
+      <div class="result-row"><span style="color:var(--gray-600)">Trauma-informed understanding</span><span class="stars" id="rr-trauma"></span></div>
+      <div class="result-row"><span style="color:var(--gray-600)">Confidence to apply</span><span class="stars" id="rr-confident"></span></div>
+      <div class="result-row"><span style="color:var(--gray-600)">Perceived importance</span><span class="stars" id="rr-important"></span></div>
+      <div class="result-row"><span style="color:var(--gray-600)">Attendance format</span><span id="rr-format" style="font-size:13px;font-weight:500;color:var(--navy)"></span></div>
+    </div>
+
+    <div class="card">
+      <p style="font-size:14px;color:var(--gray-600)">Jackie Frankson will review your feedback. You may close this window.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+var ratings = { clear:0, restraint:0, cir:0, trauma:0, confident:0, important:0 };
+var attendFormat = '';
+
+function rate(key, val) {
+  ratings[key] = val;
+  var btns = document.getElementById('r-' + key).querySelectorAll('.rating-btn');
+  btns.forEach(function(b, i) { b.className = 'rating-btn' + (i+1===val ? ' sel-'+val : ''); });
+  document.getElementById('err-' + key).style.display = 'none';
+  document.getElementById('submit-err').style.display = 'none';
+}
+
+function toggleFormat(val) {
+  attendFormat = val;
+  var btns = document.getElementById('t-format').querySelectorAll('.toggle-btn');
+  btns.forEach(function(b) {
+    var match = (val==='in-person' && b.textContent.indexOf('person')>=0) || (val==='virtual' && b.textContent.indexOf('Virtual')>=0);
+    b.className = 'toggle-btn' + (match ? ' sel' : '');
+  });
+  document.getElementById('err-format').style.display = 'none';
+  document.getElementById('submit-err').style.display = 'none';
+}
+
+function submitEval() {
+  var valid = true;
+  var name = document.getElementById('inp-name').value.trim();
+  var id = document.getElementById('inp-id').value.trim();
+  var learned = document.getElementById('inp-learned').value.trim();
+
+  if (!name) { document.getElementById('err-name').style.display='block'; valid=false; } else document.getElementById('err-name').style.display='none';
+  if (!id) { document.getElementById('err-id').style.display='block'; valid=false; } else document.getElementById('err-id').style.display='none';
+  if (!attendFormat) { document.getElementById('err-format').style.display='block'; valid=false; } else document.getElementById('err-format').style.display='none';
+  if (!learned) { document.getElementById('err-learned').style.display='block'; valid=false; } else document.getElementById('err-learned').style.display='none';
+
+  Object.keys(ratings).forEach(function(k) {
+    if (!ratings[k]) { document.getElementById('err-'+k).style.display='block'; valid=false; }
+    else document.getElementById('err-'+k).style.display='none';
+  });
+
+  if (!valid) { document.getElementById('submit-err').style.display='block'; window.scrollTo(0,0); return; }
+
+  var vals = Object.values(ratings);
+  var avg = vals.reduce(function(a,b){return a+b;},0) / vals.length;
+
+  var topics = [];
+  document.querySelectorAll('#topic-checks input:checked').forEach(function(el){ topics.push(el.value); });
+
+  var rec = {
+    name:name, id:id, attendFormat:attendFormat,
+    date:new Date().toLocaleDateString(), time:new Date().toLocaleTimeString(),
+    clear:ratings.clear, restraint:ratings.restraint, cir:ratings.cir,
+    trauma:ratings.trauma, confident:ratings.confident, important:ratings.important,
+    avgRating: Math.round(avg*10)/10,
+    topicsNeedingSupport: topics.join('; ') || 'None selected',
+    learned: learned,
+    concerns: document.getElementById('inp-concerns').value.trim()
+  };
+
+  try {
+    var arr = JSON.parse(localStorage.getItem('dfs_eval_june2026') || '[]');
+    arr.push(rec);
+    localStorage.setItem('dfs_eval_june2026', JSON.stringify(arr));
+  } catch(e) {}
+
+  var m = Math.floor(avg/5*100);
+  document.getElementById('res-avg').textContent = rec.avgRating.toFixed(1);
+  document.getElementById('res-bar').style.width = m + '%';
+  document.getElementById('res-label').textContent = avg>=4.5 ? 'Strong understanding across all areas' : avg>=3.5 ? 'Good overall understanding' : avg>=2.5 ? 'Some areas may benefit from follow-up' : 'Additional support recommended';
+  document.getElementById('done-msg').textContent = name + ' \u2014 ' + rec.date + ' \u2014 Average rating: ' + rec.avgRating.toFixed(1) + ' / 5.0';
+
+  var stars = function(v) { return '\u2605'.repeat(v) + '\u2606'.repeat(5-v); };
+  document.getElementById('rr-clear').textContent = stars(ratings.clear);
+  document.getElementById('rr-restraint').textContent = stars(ratings.restraint);
+  document.getElementById('rr-cir').textContent = stars(ratings.cir);
+  document.getElementById('rr-trauma').textContent = stars(ratings.trauma);
+  document.getElementById('rr-confident').textContent = stars(ratings.confident);
+  document.getElementById('rr-important').textContent = stars(ratings.important);
+  document.getElementById('rr-format').textContent = attendFormat === 'in-person' ? 'In person' : 'Virtual (make-up)';
+
+  document.getElementById('page-form').style.display = 'none';
+  document.getElementById('page-done').style.display = 'block';
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
